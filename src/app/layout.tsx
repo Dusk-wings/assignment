@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import AppSideBar from "@/components/AppSideBar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeProvider } from "@/context/theme/ThemeProvider";
+import NavBar from "@/components/NavBar";
 
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
@@ -50,8 +51,8 @@ export default function RootLayout({
         <ThemeProvider>
           <SidebarProvider>
             <AppSideBar />
-            <main>
-              <SidebarTrigger />
+            <main className="w-full">
+              <NavBar />
               {children}
             </main>
           </SidebarProvider>

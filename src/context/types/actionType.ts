@@ -2,7 +2,8 @@ type payloadType = Record<string, string>;
 
 type action =
   | "TOGGLE_THEME"
-  | "TOGGLE_ROLE"
+  | "SET_ROLE_ADMIN"
+  | "SET_ROLE_VIEWER"
   | "CREATE_TRANSACTION"
   | "DELETE_TRANSACTION"
   | "UPDATE_TRANSACTION";
