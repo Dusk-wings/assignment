@@ -34,20 +34,25 @@ const menuItems = [
 ];
 
 function Slidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile } = useSidebar();
+  
+  // On mobile, the sidebar is either open (as a full drawer) or closed.
+  // When it's open on mobile, we always want it to look "expanded".
+  const isExpanded = state === "expanded" || isMobile;
+  const isCollapsed = state === "collapsed" && !isMobile;
 
   return (
     <section>
       <Sidebar variant="sidebar" collapsible="icon">
-        <SidebarHeader className={`${state == "collapsed" && "px-0 pb-4"}`}>
+        <SidebarHeader className={`${isCollapsed && "px-0 pb-4"}`}>
           <div
             id="logo"
-            className={`flex ${state == "collapsed" && "flex-col"} items-center gap-4`}
+            className={`flex ${isCollapsed && "flex-col"} items-center gap-4`}
           >
-            <div className="bg-primary text-primary-foreground p-1.5 rounded-lg shadow-sm">
+            <div className="bg-primary text-primary-foreground p-1.5 rounded-sm shadow-sm">
               <HugeiconsIcon icon={MoneyBag02FreeIcons} size={28} />
             </div>
-            {state == "expanded" && (
+            {isExpanded && (
               <h1 className="font-heading font-bold text-xl select-none">Zor Finance</h1>
             )}
           </div>
@@ -63,21 +68,21 @@ function Slidebar() {
                     className="h-10 hover:bg-accent transition-colors cursor-default"
                   >
                     <HugeiconsIcon icon={item.icon} size={20} />
-                    {state === "expanded" && <span>{item.label}</span>}
+                    {isExpanded && <span>{item.label}</span>}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className={`${state == "collapsed" && "px-0"}`}>
+        <SidebarFooter className={`${isCollapsed && "px-0"}`}>
           <div
             id="footer"
-            className={`flex flex-col ${state == "expanded" && "flex-row"} items-center justify-between gap-2`}
+            className={`flex flex-col ${isExpanded && "flex-row"} items-center justify-between gap-2`}
           >
             <Button variant="destructive" className="grow cursor-pointer h-10">
               <HugeiconsIcon icon={Logout02Icon} />
-              {state === "expanded" && <span>Logout</span>}
+              {isExpanded && <span>Logout</span>}
             </Button>
             <ThemeButton />
           </div>
