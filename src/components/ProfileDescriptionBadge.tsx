@@ -9,7 +9,7 @@ function ProfileDescriptionBadge() {
     return (
         <>
             {role == 'admin' && <Badge variant="default">Admin</Badge>}
-            {role == 'viewer' && <Badge variant="secondary">Viewer</Badge>}
+            {role == 'viewer' && <Badge variant="outline">Viewer</Badge>}
         </>
     )
 }

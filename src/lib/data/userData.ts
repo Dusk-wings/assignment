@@ -1,0 +1,138 @@
+import type { Transaction } from "@/store/slices/transactionSlice";
+
+export const TotalExpenses = 50000;
+export const TotalIncome = 150000;
+export const RemainingBalance = TotalIncome - TotalExpenses;
+
+export const transaction: Transaction[] = [
+    {
+        id: 1,
+        title: "Food",
+        amount: 5000,
+        type: "expense",
+        category: "Groceries",
+        date: "2022-01-01",
+    },
+    {
+        id: 2,
+        title: "Salary",
+        amount: 100000,
+        type: "income",
+        category: "Salary",
+        date: "2022-01-01",
+    },
+    {
+        id: 3,
+        title: "Rent",
+        amount: 20000,
+        type: "expense",
+        category: "Rent",
+        date: "2022-01-01",
+    },
+    {
+        id: 4,
+        title: "Transport",
+        amount: 5000,
+        type: "expense",
+        category: "Transport",
+        date: "2022-01-01",
+    },
+    {
+        id: 5,
+        title: "Freelance",
+        amount: 50000,
+        type: "income",
+        category: "Freelance",
+        date: "2022-01-01",
+    },
+    {
+        id: 6,
+        title: "Freelance",
+        amount: 50000,
+        type: "income",
+        category: "Freelance",
+        date: "2022-01-01",
+    },
+    {
+        id: 7,
+        title: "Freelance",
+        amount: 50000,
+        type: "income",
+        category: "Freelance",
+        date: "2022-01-01",
+    },
+    {
+        id: 8,
+        title: "Electricity Bill",
+        amount: 5000,
+        type: "expense",
+        category: "Bill",
+        date: "2022-01-01",
+    },
+    {
+        id: 9,
+        title: "Internet Bill",
+        amount: 2000,
+        type: "expense",
+        category: "Bill",
+        date: "2022-01-01",
+    },
+    {
+        id: 10,
+        title: "Water Bill",
+        amount: 1500,
+        type: "expense",
+        category: "Bill",
+        date: "2022-01-01",
+    },
+    {
+        id: 11,
+        title: "Gas Bill",
+        amount: 2000,
+        type: "expense",
+        category: "Bill",
+        date: "2022-01-01",
+    },
+    {
+        id: 12,
+        title: "Outing",
+        amount: 2000,
+        type: "expense",
+        category: "Activity",
+        date: "2022-01-01",
+    },
+    {
+        id: 13,
+        title: "Movie",
+        amount: 2000,
+        type: "expense",
+        category: "Activity",
+        date: "2022-01-01",
+    },
+    {
+        id: 14,
+        title: "Electricity Bill",
+        amount: 2000,
+        type: "expense",
+        category: "Rent",
+        date: "2022-01-01",
+    },
+    {
+        id: 15,
+        title: "Movie",
+        amount: 2000,
+        type: "expense",
+        category: "Activity",
+        date: "2022-01-01",
+    },
+]
+
+export const categories = [
+    "Groceries",
+    "Salary",
+    "Rent",
+    "Transport",
+    "Freelance",
+    "Bill",
+    "Activity",
+]
