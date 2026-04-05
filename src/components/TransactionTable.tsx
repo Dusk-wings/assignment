@@ -204,6 +204,7 @@ function TransactionTable() {
                                 description: "Modify the transaction details.",
                                 isOperatable: true,
                                 OperatableText: "Save Changes",
+                                metadata: t,
                               }}
                               title="Edit"
                               offStyling={true}
@@ -215,12 +216,26 @@ function TransactionTable() {
                               </Button>
                             </DialogTrigger>
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive cursor-pointer last:rounded-b-lg rounded-none"
-                            onClick={() => dispatch(deleteTransaction({ id: t.id }))}
-                          >
-                            <HugeiconsIcon icon={Delete02FreeIcons} size={16} />
-                            <span>Delete</span>
+                          <DropdownMenuItem className="text-destructive focus:text-destructive cursor-pointer last:rounded-b-lg rounded-none p-0" asChild>
+                            <DialogTrigger
+                              asChild
+                              payload={{
+                                type: "REMOVE",
+                                title: "Delete Transaction",
+                                description: "Confirm the deletion of this transaction record.",
+                                isOperatable: true,
+                                OperatableText: "Delete",
+                                metadata: t,
+                              }}
+                              title="Delete"
+                              offStyling={true}
+                              className="w-full "
+                            >
+                              <Button className="w-full flex justify-start rounded-none rounded-b-lg cursor-pointer hover:bg-destructive hover:text-white" variant='ghost'>
+                                <HugeiconsIcon icon={Delete02FreeIcons} size={16} />
+                                <span>Delete</span>
+                              </Button>
+                            </DialogTrigger>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

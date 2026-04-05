@@ -9,6 +9,7 @@ export interface DialogState {
   isOperatable: boolean;
   OperatableText?: string;
   isOpen: boolean;
+  metadata?: any;
 }
 
 const initialState: DialogState = {
@@ -17,6 +18,7 @@ const initialState: DialogState = {
   description: "",
   isOperatable: false,
   isOpen: false,
+  metadata: null,
 };
 
 const dialogSlice = createSlice({
@@ -29,6 +31,7 @@ const dialogSlice = createSlice({
       state.description = action.payload.description;
       state.isOperatable = action.payload.isOperatable;
       state.OperatableText = action.payload.OperatableText;
+      state.metadata = action.payload.metadata;
       state.isOpen = true;
     },
     closeDialog: (state) => {
@@ -37,6 +40,7 @@ const dialogSlice = createSlice({
       state.description = "";
       state.isOperatable = false;
       state.OperatableText = undefined;
+      state.metadata = null;
       state.isOpen = false;
     }
   }

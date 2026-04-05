@@ -8,6 +8,7 @@ import { ReduxProvider } from "@/components/providers/ReduxProvider";
 import { ThemeProviderWrapper } from "@/components/providers/ThemeProviderWrapper";
 import NavBar from "@/components/NavBar";
 import Modal from "@/components/Modal";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
@@ -52,14 +53,16 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ReduxProvider>
           <ThemeProviderWrapper>
-            <SidebarProvider>
-              <AppSideBar />
-              <Modal />
-              <main className="flex-1 min-w-0">
-                <NavBar />
-                {children}
-              </main>
-            </SidebarProvider>
+            <TooltipProvider>
+              <SidebarProvider>
+                <AppSideBar />
+                <Modal />
+                <main className="flex-1 min-w-0">
+                  <NavBar />
+                  {children}
+                </main>
+              </SidebarProvider>
+            </TooltipProvider>
           </ThemeProviderWrapper>
         </ReduxProvider>
       </body>

@@ -5,27 +5,34 @@ import { convertCurrency } from "@/lib/convertCurrency";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
 import { useMemo } from "react";
+import { format } from "date-fns";
 
 function OverviewSection() {
     const transactions = useSelector((state: RootState) => state.transaction.transactions);
     const currency = useSelector((state: RootState) => state.role.currency);
 
-    const { expenses, income, balance } = useMemo(() => {
+    const { expenses, income, totalBalance, monthLabel } = useMemo(() => {
+        const currentMonthKey = format(new Date(), "yyyy-MM"); 
         let exp = 0;
         let inc = 0;
+        let totalInc = 0;
+        let totalExp = 0;
 
         transactions.forEach(t => {
-            if (t.type === 'expense') {
-                exp += t.amount;
+            if (t.type === 'income') {
+                totalInc += t.amount;
+                if (t.date.startsWith(currentMonthKey)) inc += t.amount;
             } else {
-                inc += t.amount;
+                totalExp += t.amount;
+                if (t.date.startsWith(currentMonthKey)) exp += t.amount;
             }
         });
 
         return {
             expenses: exp,
             income: inc,
-            balance: inc - exp
+            totalBalance: totalInc - totalExp,
+            monthLabel: format(new Date(), "MMMM yyyy"),
         };
     }, [transactions]);
     return (
@@ -33,17 +40,17 @@ function OverviewSection() {
             <SummaryCard
                 title="Expenses"
                 value={convertCurrency(expenses, currency)}
-                description="Total expenses for the month"
+                description={`Total expenses for ${monthLabel}`}
             />
             <SummaryCard
                 title="Income"
                 value={convertCurrency(income, currency)}
-                description="Total income for the month"
+                description={`Total income for ${monthLabel}`}
             />
             <SummaryCard
                 title="Balance"
-                value={convertCurrency(balance, currency)}
-                description="Remaining balance for the month"
+                value={convertCurrency(totalBalance, currency)}
+                description="Total all-time balance"
             />
         </div>
     )

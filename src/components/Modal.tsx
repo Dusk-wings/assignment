@@ -17,10 +17,15 @@ import { RootState } from "@/store";
 import { closeDialog } from "@/store/slices/dialogSlice";
 import ProfielContent from "./ProfielContent";
 import TransactionForm from "./TransactionForm";
+import DeleteConfirmation from "./DeleteConfirmation";
 
 function Modal() {
   const state = useSelector((state: RootState) => state.dialog);
   const dispatch = useDispatch();
+
+  const isFormType = state.type === "ADD" || state.type === "EDIT";
+  const isDeleteType = state.type === "REMOVE";
+  const formId = isDeleteType ? "delete-form" : "form";
 
   return (
     <Dialog
@@ -34,9 +39,10 @@ function Modal() {
         </DialogHeader>
         <main>
           {state.type === "ACCOUNT" && <ProfielContent />}
-          {state.type === "ADD" && <TransactionForm />}
+          {isFormType && <TransactionForm />}
+          {isDeleteType && <DeleteConfirmation />}
         </main>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2">
           <Button
             onClick={() => dispatch(closeDialog())}
             variant='outline'
@@ -44,8 +50,8 @@ function Modal() {
             <HugeiconsIcon icon={Cancel01FreeIcons} />
             <span>Close</span>
           </Button>
-          {state.isOperatable && (
-            <Button type="submit" form="form">
+          {(state.isOperatable && (isFormType || isDeleteType)) && (
+            <Button type="submit" form={formId}>
               {<HugeiconsIcon icon={Tick02FreeIcons} />}
               <span>{state.OperatableText || "Operate"}</span>
             </Button>

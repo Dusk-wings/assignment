@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import { addTransaction, Transaction } from "@/store/slices/transactionSlice";
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { addTransaction, updateTransaction, Transaction } from "@/store/slices/transactionSlice";
 import { closeDialog } from "@/store/slices/dialogSlice";
+import { RootState } from "@/store";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import {
@@ -17,18 +18,20 @@ import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Calendar01FreeIcons,
   Calendar02FreeIcons,
-  Tick02FreeIcons,
 } from "@hugeicons/core-free-icons";
 import { categories as defaultCategories } from "@/lib/data/userData";
 import { cn } from "@/lib/utils";
 
 function TransactionForm() {
   const dispatch = useDispatch();
+  const { type: dialogType, metadata } = useSelector((state: RootState) => state.dialog);
+  const isEdit = dialogType === "EDIT";
+
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
@@ -37,24 +40,44 @@ function TransactionForm() {
   const [type, setType] = useState<"income" | "expense">("expense");
   const [date, setDate] = useState<Date>(new Date());
 
-  const handleSubmit = (e: React.ChangeEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    if (isEdit && metadata) {
+      setTitle(metadata.title);
+      setAmount(metadata.amount.toString());
+      
+      if (defaultCategories.includes(metadata.category)) {
+        setCategory(metadata.category);
+        setIsNewCategory(false);
+      } else {
+        setIsNewCategory(true);
+        setNewCategoryName(metadata.category);
+      }
+      
+      setType(metadata.type);
+      setDate(parseISO(metadata.date));
+    }
+  }, [isEdit, metadata]);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !amount || (!category && !newCategoryName)) return;
 
     const finalCategory = isNewCategory ? newCategoryName : category;
+    
+    const transactionData: Transaction = {
+      id: isEdit ? metadata.id : Date.now(),
+      title,
+      amount: parseFloat(amount),
+      type,
+      category: finalCategory,
+      date: format(date, "yyyy-MM-dd"),
+    };
 
-    dispatch(
-      addTransaction({
-        transaction: {
-          id: Date.now(),
-          title,
-          amount: parseFloat(amount),
-          type,
-          category: finalCategory,
-          date: format(date, "yyyy-MM-dd"),
-        },
-      })
-    );
+    if (isEdit) {
+      dispatch(updateTransaction({ transaction: transactionData }));
+    } else {
+      dispatch(addTransaction({ transaction: transactionData }));
+    }
     dispatch(closeDialog());
   };
 
@@ -75,6 +98,7 @@ function TransactionForm() {
         <Label htmlFor="category">Category</Label>
         <div className="flex flex-col gap-1">
           <Select
+            value={isNewCategory ? "NEW" : category}
             onValueChange={(value) => {
               if (value === "NEW") {
                 setIsNewCategory(true);
@@ -129,7 +153,7 @@ function TransactionForm() {
       <div className="flex flex-col gap-2">
         <Label>Transaction Type</Label>
         <RadioGroup
-          defaultValue="expense"
+          value={type}
           onValueChange={(value) => setType(value as "income" | "expense")}
           className="flex gap-4"
         >
