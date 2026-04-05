@@ -8,7 +8,7 @@ Zor Finance is a responsive financial dashboard interface designed to help users
 
 The dashboard allows users to view financial summaries, explore transaction data, and understand spending patterns through visual analytics. The goal of this project is to demonstrate frontend architecture, component design, and state management without relying on backend services.
 
-All data in the application is mocked locally and processed on the frontend.
+All data in the application is mocked locally and processed on the frontend, any changes done are persisted using local storage.
 
 ---
 
