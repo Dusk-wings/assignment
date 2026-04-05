@@ -27,6 +27,8 @@ import {
   MoreVerticalFreeIcons,
   Sorting05FreeIcons,
   FilterFreeIcons,
+  ArrowLeft01FreeIcons,
+  ArrowRight01FreeIcons,
 } from "@hugeicons/core-free-icons";
 import { deleteTransaction, Transaction } from "@/store/slices/transactionSlice";
 import { convertCurrency } from "@/lib/convertCurrency";
@@ -39,6 +41,8 @@ function TransactionTable() {
   const dispatch = useDispatch<AppDispatch>();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 7;
   const [sortConfig, setSortConfig] = useState<{
     key: keyof Transaction;
     direction: "asc" | "desc";
@@ -51,10 +55,11 @@ function TransactionTable() {
     if (sortConfig && sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
     }
+    // console.log(key)
     setSortConfig({ key, direction });
   };
 
-  const filteredAndSortedTransactions = useMemo(() => {
+  const filteredAndSortedTransactions = useMemo<Transaction[]>(() => {
     let result = [...transactions];
 
     if (searchQuery) {
@@ -83,6 +88,21 @@ function TransactionTable() {
     return result;
   }, [transactions, searchQuery, sortConfig]);
 
+  const { paginatedTransactions, totalPages } = useMemo(() => {
+    const pages = Math.ceil(filteredAndSortedTransactions.length / itemsPerPage);
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    return {
+      paginatedTransactions: filteredAndSortedTransactions.slice(start, end) as Transaction[],
+      totalPages: pages,
+    };
+  }, [filteredAndSortedTransactions, currentPage]);
+
+  // Reset to first page when search/sort changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, sortConfig]);
+
   return (
     <div className="flex flex-col gap-4 w-full">
       <div className="flex justify-between items-center gap-4">
@@ -101,6 +121,7 @@ function TransactionTable() {
         </div>
         {isAdmin && (
           <DialogTrigger
+            asChild
             payload={{
               type: "ADD",
               title: "Add Transaction",
@@ -108,19 +129,20 @@ function TransactionTable() {
               isOperatable: true,
               OperatableText: "Add Transaction",
             }}
+            offStyling={true}
           >
-             <div className="bg-primary text-primary-foreground px-4 py-2 rounded-md flex items-center gap-2 cursor-pointer transition-opacity hover:opacity-90">
-                <HugeiconsIcon icon={Add01FreeIcons} size={20} />
-                <span>Add Record</span>
-              </div>
+            <Button className="cursor-pointer">
+              <HugeiconsIcon icon={Add01FreeIcons} size={20} />
+              <span>Add Record</span>
+            </Button>
           </DialogTrigger>
         )}
       </div>
 
       <div className="border rounded-md">
         <Table>
-          <TableHeader>
-            <TableRow>
+          <TableHeader className="bg-accent rounded-lg">
+            <TableRow className="rounded-lg">
               <TableHead className="cursor-pointer" onClick={() => handleSort("title")}>
                 <div className="flex items-center gap-2">
                   Title
@@ -149,8 +171,8 @@ function TransactionTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredAndSortedTransactions.length > 0 ? (
-              filteredAndSortedTransactions.map((t) => (
+            {paginatedTransactions.length > 0 ? (
+              paginatedTransactions.map((t) => (
                 <TableRow key={t.id}>
                   <TableCell className="font-medium">{t.title}</TableCell>
                   <TableCell>
@@ -172,26 +194,29 @@ function TransactionTable() {
                             <HugeiconsIcon icon={MoreVerticalFreeIcons} />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="cursor-pointer">
+                        <DropdownMenuContent align="end" className="rounded-lg">
+                          <DropdownMenuItem className="cursor-pointer p-0 first:rounded-t-lg rounded-none" asChild>
                             <DialogTrigger
-                                payload={{
-                                    type: "EDIT",
-                                    title: "Edit Transaction",
-                                    description: "Modify the transaction details.",
-                                    isOperatable: true,
-                                    OperatableText: "Save Changes",
-                                }}
-                                title="Edit"
+                              asChild
+                              payload={{
+                                type: "EDIT",
+                                title: "Edit Transaction",
+                                description: "Modify the transaction details.",
+                                isOperatable: true,
+                                OperatableText: "Save Changes",
+                              }}
+                              title="Edit"
+                              offStyling={true}
+                              className="w-full "
                             >
-                                <div className="flex items-center gap-2">
-                                    <HugeiconsIcon icon={Edit02FreeIcons} size={16} />
-                                    <span>Edit</span>
-                                </div>
+                              <Button className="w-full flex justify-start rounded-none rounded-t-lg cursor-pointer" variant='ghost'>
+                                <HugeiconsIcon icon={Edit02FreeIcons} size={16} />
+                                <span>Edit</span>
+                              </Button>
                             </DialogTrigger>
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            className="text-destructive focus:text-destructive cursor-pointer"
+                            className="text-destructive focus:text-destructive cursor-pointer last:rounded-b-lg rounded-none"
                             onClick={() => dispatch(deleteTransaction({ id: t.id }))}
                           >
                             <HugeiconsIcon icon={Delete02FreeIcons} size={16} />
@@ -213,6 +238,47 @@ function TransactionTable() {
           </TableBody>
         </Table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between px-2 py-4 ">
+          <p className="text-sm text-muted-foreground whitespace-nowrap">
+            Page {currentPage} of {totalPages}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="rounded-sm"
+            >
+              <HugeiconsIcon icon={ArrowLeft01FreeIcons} size={18} />
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <Button
+                  key={page}
+                  variant={currentPage === page ? "default" : "outline"}
+                  size="icon-sm"
+                  className="w-8 h-8 rounded-sm"
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </Button>
+              ))}
+            </div>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              className="rounded-sm"
+            >
+              <HugeiconsIcon icon={ArrowRight01FreeIcons} size={18} />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

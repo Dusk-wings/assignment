@@ -55,7 +55,7 @@ export default function RootLayout({
             <SidebarProvider>
               <AppSideBar />
               <Modal />
-              <main className="w-full">
+              <main className="flex-1 min-w-0">
                 <NavBar />
                 {children}
               </main>

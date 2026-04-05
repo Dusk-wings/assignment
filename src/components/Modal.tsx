@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store";
 import { closeDialog } from "@/store/slices/dialogSlice";
 import ProfielContent from "./ProfielContent";
+import TransactionForm from "./TransactionForm";
 
 function Modal() {
   const state = useSelector((state: RootState) => state.dialog);
@@ -26,21 +27,25 @@ function Modal() {
       open={state.isOpen}
       onOpenChange={() => dispatch(closeDialog())}
     >
-      <DialogContent>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{state.title}</DialogTitle>
           <DialogDescription>{state.description}</DialogDescription>
         </DialogHeader>
-        <main>{state.type === "ACCOUNT" && <ProfielContent />}</main>
-        <DialogFooter>
+        <main>
+          {state.type === "ACCOUNT" && <ProfielContent />}
+          {state.type === "ADD" && <TransactionForm />}
+        </main>
+        <DialogFooter className="gap-2 sm:gap-0">
           <Button
             onClick={() => dispatch(closeDialog())}
+            variant='outline'
           >
             <HugeiconsIcon icon={Cancel01FreeIcons} />
             <span>Close</span>
           </Button>
           {state.isOperatable && (
-            <Button>
+            <Button type="submit" form="form">
               {<HugeiconsIcon icon={Tick02FreeIcons} />}
               <span>{state.OperatableText || "Operate"}</span>
             </Button>

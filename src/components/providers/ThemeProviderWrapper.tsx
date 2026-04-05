@@ -3,26 +3,39 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@/store";
-import { toggleTheme } from "@/store/slices/themeSlice";
+import { setTheme } from "@/store/slices/themeSlice";
+import { setRole, setCurrency } from "@/store/slices/roleSlice";
+import { setTransactions } from "@/store/slices/transactionSlice";
+import { transaction as defaultTransactions } from "@/lib/data/userData";
 
 export function ThemeProviderWrapper({ children }: { children: React.ReactNode }) {
   const isDark = useSelector((state: RootState) => state.theme.isDark);
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const savedTheme = localStorage.getItem('theme');
+    const savedRole = localStorage.getItem('role');
+    const savedCurrency = localStorage.getItem('currency');
+    const savedTransactions = localStorage.getItem('transaction');
 
+    if (savedTheme !== null) {
+      dispatch(setTheme(savedTheme === "true"));
+    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      dispatch(setTheme(true));
+    }
 
-    if (savedTheme === "true" || (!savedTheme && systemDark)) {
-      if (!isDark) {
-        dispatch(toggleTheme());
+    if (savedRole) dispatch(setRole({ role: savedRole }));
+    if (savedCurrency) dispatch(setCurrency({ currency: savedCurrency }));
+    if (savedTransactions) {
+      try {
+        dispatch(setTransactions({ transactions: JSON.parse(savedTransactions) }));
+      } catch (err) {
+        dispatch(setTransactions({ transactions: defaultTransactions }));
       }
     }
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
-    localStorage.setItem("theme", String(isDark));
     if (isDark) {
       document.documentElement.classList.add("dark");
     } else {

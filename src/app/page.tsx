@@ -1,28 +1,27 @@
-import SummaryCard from "@/components/SummaryCard";
-import { convertCurrency } from "@/lib/convertCurrency";
-import { TotalExpenses, TotalIncome, RemainingBalance } from "@/lib/data/userData";
+"use client";
 
+import TransactionTable from "@/components/TransactionTable";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
+import OverviewSection from "@/components/OverviewSection";
 
 export default function Home() {
+  const transactions = useSelector((state: RootState) => state.transaction.transactions);
+
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 grid-flow-row auto-rows-max lg:grid-cols-3 md:gap-4 gap-2">
-        <SummaryCard
-          title="Expenses"
-          value={convertCurrency(TotalExpenses)}
-          description="Total expenses for the month"
-        />
-        <SummaryCard
-          title="Income"
-          value={convertCurrency(TotalIncome)}
-          description="Total income for the month"
-        />
-        <SummaryCard
-          title="Balance"
-          value={convertCurrency(RemainingBalance)}
-          description="Remaining balance for the month"
-        />
-      </div>
+    <div className="flex justify-center flex-col gap-8 p-4">
+      <OverviewSection />
+      <Card >
+        <CardHeader>
+          <CardTitle>
+            Recent Transactions
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <TransactionTable />
+        </CardContent>
+      </Card>
     </div>
   );
 }
