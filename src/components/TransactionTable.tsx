@@ -210,7 +210,7 @@ function TransactionTable() {
                               offStyling={true}
                               className="w-full "
                             >
-                              <Button className="w-full flex justify-start rounded-none rounded-t-lg cursor-pointer" variant='ghost'>
+                              <Button className="w-full flex justify-start rounded-none rounded-t-lg cursor-pointer p-1" variant='ghost'>
                                 <HugeiconsIcon icon={Edit02FreeIcons} size={16} />
                                 <span>Edit</span>
                               </Button>

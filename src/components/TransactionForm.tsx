@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addTransaction, updateTransaction, Transaction } from "@/store/slices/transactionSlice";
 import { closeDialog } from "@/store/slices/dialogSlice";
@@ -32,31 +32,17 @@ function TransactionForm() {
   const { type: dialogType, metadata } = useSelector((state: RootState) => state.dialog);
   const isEdit = dialogType === "EDIT";
 
-  const [title, setTitle] = useState("");
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("");
-  const [isNewCategory, setIsNewCategory] = useState(false);
-  const [newCategoryName, setNewCategoryName] = useState("");
-  const [type, setType] = useState<"income" | "expense">("expense");
-  const [date, setDate] = useState<Date>(new Date());
-
-  useEffect(() => {
-    if (isEdit && metadata) {
-      setTitle(metadata.title);
-      setAmount(metadata.amount.toString());
-      
-      if (defaultCategories.includes(metadata.category)) {
-        setCategory(metadata.category);
-        setIsNewCategory(false);
-      } else {
-        setIsNewCategory(true);
-        setNewCategoryName(metadata.category);
-      }
-      
-      setType(metadata.type);
-      setDate(parseISO(metadata.date));
-    }
-  }, [isEdit, metadata]);
+  // Initialize state directly from metadata if in EDIT mode to ensure correct initial rendering
+  const [title, setTitle] = useState(isEdit && metadata ? metadata.title : "");
+  const [amount, setAmount] = useState(isEdit && metadata ? metadata.amount.toString() : "");
+  
+  const initialCategoryIsNew = isEdit && metadata ? !defaultCategories.includes(metadata.category) : false;
+  const [category, setCategory] = useState(isEdit && metadata && !initialCategoryIsNew ? metadata.category : "");
+  const [isNewCategory, setIsNewCategory] = useState(initialCategoryIsNew);
+  const [newCategoryName, setNewCategoryName] = useState(isEdit && metadata && initialCategoryIsNew ? metadata.category : "");
+  
+  const [type, setType] = useState<"income" | "expense">(isEdit && metadata ? metadata.type : "expense");
+  const [date, setDate] = useState<Date>(isEdit && metadata ? parseISO(metadata.date) : new Date());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -199,7 +185,7 @@ function TransactionForm() {
             title="Today"
           >
             <HugeiconsIcon icon={Calendar02FreeIcons} />
-            <span className="hidden sm:inline ml-2">Today</span>
+            <span className="ml-2">Today</span>
           </Button>
         </div>
       </div>
