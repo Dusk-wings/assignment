@@ -3,17 +3,19 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "./ui/button";
 import { Moon02FreeIcons, Sun01FreeIcons } from "@hugeicons/core-free-icons";
-import { useContext } from "react";
-import { ThemeContext } from "@/context/theme/ThemeContext";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/store";
+import { toggleTheme } from "@/store/slices/themeSlice";
 
 function ThemeButton() {
-  const { state, dispatch } = useContext(ThemeContext);
+  const isDark = useSelector((state: RootState) => state.theme.isDark);
+  const dispatch = useDispatch();
   const alterTheme = () => {
-    dispatch({ type: "TOGGLE_THEME" });
+    dispatch(toggleTheme());
   };
   return (
     <Button variant="outline" className="cursor-pointer" onClick={alterTheme}>
-      <HugeiconsIcon icon={state.isDark ? Sun01FreeIcons : Moon02FreeIcons} />
+      <HugeiconsIcon icon={isDark ? Sun01FreeIcons : Moon02FreeIcons} />
     </Button>
   );
 }

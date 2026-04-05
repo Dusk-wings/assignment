@@ -2,6 +2,7 @@ import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { SidebarTrigger } from "./ui/sidebar";
 import DialogTrigger from "./DialogTrigger";
+import ProfileDescriptionBadge from "./ProfileDescriptionBadge";
 
 function NavBar() {
   return (
@@ -9,9 +10,18 @@ function NavBar() {
       <div className="flex items-center gap-4">
         <SidebarTrigger />
         <h1 className="font-heading">Welcome Jhon</h1>
+        <ProfileDescriptionBadge />
       </div>
       <div>
-        <DialogTrigger payload="ACCOUNT" title="Profile">
+        <DialogTrigger
+          payload={{
+            type: "ACCOUNT",
+            title: "Profile",
+            description: "Manage your profile settings",
+            isOperatable: false,
+          }}
+          title="Profile"
+        >
           <Avatar size="lg">
             <AvatarImage
               src="https://writersinkyoto.b-cdn.net/wp-content/uploads/avatars/avatar-17-nc.jpg"

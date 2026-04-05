@@ -12,41 +12,37 @@ import {
 } from "./ui/dialog";
 import { Cancel01FreeIcons, Tick02FreeIcons } from "@hugeicons/core-free-icons";
 import React from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/store";
+import { closeDialog } from "@/store/slices/dialogSlice";
+import ProfielContent from "./ProfielContent";
 
-interface Props {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-  isOperatable: boolean;
-  operatableText?: string;
-  opertableIcon?: React.ReactNode;
-}
+function Modal() {
+  const state = useSelector((state: RootState) => state.dialog);
+  const dispatch = useDispatch();
 
-function Modal({
-  title,
-  description,
-  children,
-  isOperatable,
-  operatableText,
-  opertableIcon,
-}: Props) {
   return (
-    <Dialog>
+    <Dialog
+      open={state.isOpen}
+      onOpenChange={() => dispatch(closeDialog())}
+    >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{state.title}</DialogTitle>
+          <DialogDescription>{state.description}</DialogDescription>
         </DialogHeader>
-        <main>{children}</main>
+        <main>{state.type === "ACCOUNT" && <ProfielContent />}</main>
         <DialogFooter>
-          <Button>
+          <Button
+            onClick={() => dispatch(closeDialog())}
+          >
             <HugeiconsIcon icon={Cancel01FreeIcons} />
             <span>Close</span>
           </Button>
-          {isOperatable && (
+          {state.isOperatable && (
             <Button>
-              {opertableIcon || <HugeiconsIcon icon={Tick02FreeIcons} />}
-              <span>{operatableText || "Operate"}</span>
+              {<HugeiconsIcon icon={Tick02FreeIcons} />}
+              <span>{state.OperatableText || "Operate"}</span>
             </Button>
           )}
         </DialogFooter>

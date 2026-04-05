@@ -1,20 +1,23 @@
 "use client";
-import { DialogContext, OpenFor } from "@/context/dialog/DialogContext";
-import React, { useContext } from "react";
+
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/store";
+import { openDialog, DialogState } from "@/store/slices/dialogSlice";
+import React from "react";
 
 interface Props {
-  payload: OpenFor;
+  payload: Omit<DialogState, 'isOpen'>;
   children: React.ReactNode;
   asChild?: boolean;
   title?: string;
 }
 
 function DialogTrigger({ payload, children, title }: Props) {
-  const { dispatch } = useContext(DialogContext);
+  const dispatch = useDispatch<AppDispatch>();
 
   return (
     <button
-      onClick={() => dispatch({ type: "OPEN", payload })}
+      onClick={() => dispatch(openDialog(payload))}
       className="p-1 cursor-pointer hover:bg-chart-1/30 rounded-full"
       title={title}
     >

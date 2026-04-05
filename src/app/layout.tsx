@@ -3,9 +3,11 @@ import { Geist, Geist_Mono, Noto_Sans, Roboto_Slab } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import AppSideBar from "@/components/AppSideBar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { ThemeProvider } from "@/context/theme/ThemeProvider";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { ReduxProvider } from "@/components/providers/ReduxProvider";
+import { ThemeProviderWrapper } from "@/components/providers/ThemeProviderWrapper";
 import NavBar from "@/components/NavBar";
+import Modal from "@/components/Modal";
 
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
@@ -48,15 +50,18 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>
-          <SidebarProvider>
-            <AppSideBar />
-            <main className="w-full">
-              <NavBar />
-              {children}
-            </main>
-          </SidebarProvider>
-        </ThemeProvider>
+        <ReduxProvider>
+          <ThemeProviderWrapper>
+            <SidebarProvider>
+              <AppSideBar />
+              <Modal />
+              <main className="w-full">
+                <NavBar />
+                {children}
+              </main>
+            </SidebarProvider>
+          </ThemeProviderWrapper>
+        </ReduxProvider>
       </body>
     </html>
   );
