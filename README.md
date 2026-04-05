@@ -123,7 +123,7 @@ This approach allows the dashboard to simulate real financial analytics behavior
 Clone the repository
 
 ```
-git clone [<repository-url>](https://github.com/Dusk-wings/assignment)
+git clone https://github.com/Dusk-wings/assignment.git
 ```
 
 Install dependencies
